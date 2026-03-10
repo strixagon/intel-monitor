@@ -1,0 +1,8 @@
+flask>=2.3
+requests>=2.31
+textblob>=0.17
+pytrends>=4.9
+praw>=7.7
+feedparser>=6.0
+APScheduler>=3.10
+reportlab>=3.6

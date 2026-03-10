@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strixagon Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ── Reset ───────────────────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;scroll-behavior:smooth}
+
+/* ── Tokens ──────────────────────────────────────────────────────────────── */
+:root{
+  --gold:#c8972a;
+  --gold-bright:#e8c060;
+  --gold-dim:rgba(200,151,42,.18);
+  --gold-glow:rgba(200,151,42,.10);
+  --gold-border:rgba(200,151,42,.32);
+  --bg:#0a0a0a;
+  --bg-card:#111111;
+  --bg-panel:#161616;
+  --bg-hover:#1c1c1c;
+  --border:#1f1f1f;
+  --border-gold:rgba(200,151,42,.25);
+  --text:#e8e8e8;
+  --text2:#8a8a8a;
+  --text3:#555;
+  --green:#22c55e;
+  --green-dim:rgba(34,197,94,.15);
+  --red:#ef4444;
+  --red-dim:rgba(239,68,68,.15);
+  --amber:#f59e0b;
+  --amber-dim:rgba(245,158,11,.15);
+  --blue:#60a5fa;
+  --header-h:60px;
+  --radius:10px;
+  font-size:14px;
+}
+
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.navbar{
+  position:sticky;top:0;z-index:200;
+  height:var(--header-h);
+  background:#0d0d0d;
+  border-bottom:1px solid var(--border-gold);
+  display:flex;align-items:center;
+  padding:0 24px;gap:12px;
+  box-shadow:0 2px 24px rgba(0,0,0,.6);
+}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo img{height:36px;width:auto}
+.nav-title{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;color:var(--gold);letter-spacing:.04em}
+.nav-subtitle{font-size:11px;color:var(--text3);font-weight:300;margin-top:1px}
+.nav-spacer{flex:1}
+.lang-btn{
+  background:transparent;border:1px solid var(--border-gold);
+  color:var(--gold);font-size:12px;padding:5px 12px;border-radius:6px;
+  cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s,color .2s;
+}
+.lang-btn:hover{background:var(--gold-dim);color:var(--gold-bright)}
+
+/* ── Main layout ─────────────────────────────────────────────────────────── */
+.main{max-width:1200px;margin:0 auto;padding:32px 20px 60px}
+
+/* ── Search hero ─────────────────────────────────────────────────────────── */
+.search-hero{
+  text-align:center;padding:48px 20px 40px;
+}
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--gold);letter-spacing:.18em;text-transform:uppercase;
+  margin-bottom:16px;
+}
+.hero-heading{
+  font-size:clamp(22px,4vw,38px);font-weight:700;
+  color:#fff;line-height:1.2;margin-bottom:10px;
+}
+.hero-heading span{color:var(--gold)}
+.hero-sub{font-size:14px;color:var(--text2);margin-bottom:32px}
+.search-box{
+  display:flex;gap:10px;max-width:640px;margin:0 auto;
+}
+.search-input{
+  flex:1;
+  background:var(--bg-card);
+  border:1px solid var(--border-gold);
+  border-radius:var(--radius);
+  padding:13px 18px;
+  font-size:15px;color:var(--text);
+  font-family:'Inter',sans-serif;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.search-input::placeholder{color:var(--text3)}
+.search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.search-btn{
+  background:var(--gold);
+  color:#0a0a0a;
+  border:none;border-radius:var(--radius);
+  padding:13px 26px;font-size:14px;font-weight:600;
+  cursor:pointer;font-family:'Inter',sans-serif;
+  transition:background .2s,transform .1s;
+  white-space:nowrap;
+}
+.search-btn:hover{background:var(--gold-bright)}
+.search-btn:active{transform:scale(.97)}
+.search-btn:disabled{background:#333;color:#666;cursor:not-allowed}
+
+/* ── Progress bar ────────────────────────────────────────────────────────── */
+.progress-wrap{
+  max-width:640px;margin:20px auto 0;display:none;
+}
+.progress-label{
+  font-family:'JetBrains Mono',monospace;font-size:12px;
+  color:var(--gold);margin-bottom:8px;min-height:18px;
+}
+.progress-bar-bg{
+  background:var(--bg-panel);border-radius:4px;height:4px;overflow:hidden;
+}
+.progress-bar{
+  height:4px;background:var(--gold);border-radius:4px;
+  width:0%;transition:width .4s ease;
+}
+
+/* ── Section divider ─────────────────────────────────────────────────────── */
+.section-divider{border:none;border-top:1px solid var(--border);margin:0 0 36px}
+
+/* ── Monitors section ────────────────────────────────────────────────────── */
+.monitors-section{margin-bottom:40px}
+.section-hd{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.section-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--gold);letter-spacing:.18em;text-transform:uppercase;
+}
+.section-sub{font-size:12px;color:var(--text3)}
+.add-monitor-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.monitor-name-input{
+  flex:1;min-width:180px;
+  background:var(--bg-card);border:1px solid var(--border-gold);
+  border-radius:var(--radius);padding:10px 14px;
+  font-size:14px;color:var(--text);font-family:'Inter',sans-serif;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.monitor-name-input::placeholder{color:var(--text3)}
+.monitor-name-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow)}
+.freq-select{
+  background:var(--bg-card);border:1px solid var(--border-gold);
+  border-radius:var(--radius);padding:10px 14px;
+  font-size:13px;color:var(--text);font-family:'Inter',sans-serif;outline:none;cursor:pointer;
+}
+.freq-select option{background:var(--bg-card)}
+.monitor-list{display:flex;flex-direction:column;gap:8px}
+.monitor-item{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:13px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  transition:border-color .2s;
+}
+.monitor-item:hover{border-color:var(--border-gold)}
+.monitor-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-active{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot-paused{background:var(--text3)}
+.monitor-name-lbl{font-size:13px;font-weight:500;color:var(--text);flex:1;min-width:120px}
+.monitor-freq-lbl{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.monitor-last-lbl{font-size:11px;color:var(--text2)}
+.monitor-status-badge{
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;
+  font-family:'JetBrains Mono',monospace;white-space:nowrap;
+}
+.status-active{background:var(--green-dim);color:var(--green)}
+.status-paused{background:rgba(100,100,100,.15);color:#888}
+.monitor-actions{display:flex;gap:6px;margin-left:auto}
+.btn-icon{
+  background:transparent;border:1px solid var(--border);color:var(--text2);
+  padding:5px 10px;font-size:12px;border-radius:6px;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all .15s;
+}
+.btn-icon:hover{border-color:var(--border-gold);color:var(--gold)}
+.btn-icon-danger{border-color:rgba(239,68,68,.25);color:var(--text3)}
+.btn-icon-danger:hover{background:var(--red-dim);border-color:rgba(239,68,68,.5);color:var(--red)}
+.monitor-empty{
+  text-align:center;padding:32px;color:var(--text3);font-size:13px;
+  background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius);
+}
+
+/* ── Results section ─────────────────────────────────────────────────────── */
+#results-section{display:none;margin-top:40px}
+
+/* ── Export button ───────────────────────────────────────────────────────── */
+.export-btn{
+  display:flex;align-items:center;gap:7px;
+  background:transparent;border:1px solid var(--border-gold);
+  color:var(--gold);font-size:12px;font-weight:600;
+  padding:7px 16px;border-radius:8px;
+  cursor:pointer;font-family:'Inter',sans-serif;
+  transition:background .2s,color .2s;white-space:nowrap;
+}
+.export-btn:hover{background:var(--gold-dim);color:var(--gold-bright)}
+.export-btn:disabled{opacity:.45;cursor:not-allowed}
+.export-btn svg{flex-shrink:0}
+
+/* ── Summary row ─────────────────────────────────────────────────────────── */
+.summary-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:14px;margin-bottom:24px;
+}
+.stat-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 16px;text-align:center;
+  transition:border-color .2s;
+}
+.stat-card:hover{border-color:var(--border-gold)}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.stat-value{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:500;color:var(--gold)}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:4px}
+
+/* Alert level badge */
+.alert-badge{
+  display:inline-block;padding:5px 14px;border-radius:20px;
+  font-size:13px;font-weight:700;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;
+}
+.alert-LOW{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.alert-MEDIUM{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+.alert-HIGH{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+
+/* ── Two-col content ─────────────────────────────────────────────────────── */
+.content-grid{
+  display:grid;
+  grid-template-columns:1fr 340px;
+  gap:20px;
+  align-items:start;
+}
+@media(max-width:860px){.content-grid{grid-template-columns:1fr}}
+
+/* ── Panel / card ────────────────────────────────────────────────────────── */
+.panel{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.panel-header{
+  padding:14px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.panel-title{font-size:13px;font-weight:600;color:var(--text);letter-spacing:.03em}
+.panel-count{
+  margin-left:auto;
+  background:var(--bg-panel);
+  color:var(--text2);
+  font-size:11px;font-family:'JetBrains Mono',monospace;
+  padding:3px 9px;border-radius:10px;
+}
+.panel-body{padding:16px}
+
+/* ── Filter bar ──────────────────────────────────────────────────────────── */
+.filter-bar{
+  display:flex;gap:8px;padding:12px 18px;
+  border-bottom:1px solid var(--border);flex-wrap:wrap;
+}
+.filter-btn{
+  background:transparent;border:1px solid var(--border);
+  color:var(--text2);font-size:12px;padding:4px 12px;border-radius:16px;
+  cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;
+}
+.filter-btn:hover,.filter-btn.active{
+  background:var(--gold-dim);border-color:var(--gold-border);color:var(--gold);
+}
+
+/* ── Result items ────────────────────────────────────────────────────────── */
+.result-list{padding:0}
+.result-item{
+  padding:14px 18px;
+  border-bottom:1px solid var(--border);
+  transition:background .15s;cursor:pointer;
+}
+.result-item:last-child{border-bottom:none}
+.result-item:hover{background:var(--bg-hover)}
+.result-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.src-badge{
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.src-Reddit{background:rgba(255,69,0,.15);color:#ff6534}
+.src-Google-News{background:rgba(66,133,244,.15);color:#5b9ef6}
+.src-Hacker-News{background:rgba(255,102,0,.15);color:#ff7733}
+.src-Wikipedia{background:rgba(150,150,150,.15);color:#aaa}
+.sent-badge{
+  font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;
+}
+.sent-positive{background:var(--green-dim);color:var(--green)}
+.sent-negative{background:var(--red-dim);color:var(--red)}
+.sent-neutral{background:rgba(100,100,100,.15);color:#888}
+.result-time{font-size:10px;color:var(--text3);margin-left:auto;font-family:'JetBrains Mono',monospace}
+.result-title{
+  font-size:13px;font-weight:500;color:var(--text);
+  line-height:1.4;margin-bottom:4px;
+}
+.result-title a{color:inherit;text-decoration:none}
+.result-title a:hover{color:var(--gold)}
+.result-body{font-size:12px;color:var(--text2);line-height:1.5}
+.result-score{font-size:11px;color:var(--text3);margin-top:4px;font-family:'JetBrains Mono',monospace}
+
+/* ── Sidebar panels ──────────────────────────────────────────────────────── */
+.sidebar{display:flex;flex-direction:column;gap:16px}
+
+/* Sentiment donut */
+.sentiment-bars{padding:16px}
+.sent-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sent-row:last-child{margin-bottom:0}
+.sent-label{font-size:12px;color:var(--text2);width:60px;flex-shrink:0}
+.sent-bar-bg{flex:1;background:var(--bg-panel);border-radius:4px;height:8px;overflow:hidden}
+.sent-bar-fill{height:8px;border-radius:4px;transition:width .6s ease}
+.fill-pos{background:var(--green)}
+.fill-neg{background:var(--red)}
+.fill-neu{background:#555}
+.sent-pct{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text2);width:34px;text-align:right;flex-shrink:0}
+
+/* Source breakdown */
+.source-list{padding:12px 16px}
+.source-row{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border);
+}
+.source-row:last-child{border-bottom:none}
+.source-name{font-size:12px;color:var(--text2);flex:1}
+.source-n{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold)}
+
+/* Trend chart */
+.chart-wrap{padding:16px;height:160px;position:relative}
+
+/* Wikipedia card */
+.wiki-card{padding:16px}
+.wiki-thumb{width:100%;height:120px;object-fit:cover;border-radius:6px;margin-bottom:10px}
+.wiki-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px}
+.wiki-extract{font-size:12px;color:var(--text2);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.wiki-link{
+  display:inline-block;margin-top:8px;font-size:12px;color:var(--gold);text-decoration:none;
+}
+.wiki-link:hover{text-decoration:underline}
+
+/* ── Load more ───────────────────────────────────────────────────────────── */
+.load-more-wrap{text-align:center;padding:16px}
+.load-more-btn{
+  background:transparent;border:1px solid var(--border-gold);
+  color:var(--gold);font-size:13px;padding:8px 24px;border-radius:8px;
+  cursor:pointer;font-family:'Inter',sans-serif;transition:background .2s;
+}
+.load-more-btn:hover{background:var(--gold-dim)}
+
+/* ── Empty / error states ────────────────────────────────────────────────── */
+.empty-state{
+  text-align:center;padding:48px 20px;color:var(--text3);
+  font-size:13px;
+}
+
+/* ── RTL override for Hebrew ─────────────────────────────────────────────── */
+[dir=rtl] .filter-bar,[dir=rtl] .summary-row{direction:rtl}
+[dir=rtl] .result-time{margin-left:0;margin-right:auto}
+[dir=rtl] .panel-count{margin-left:0;margin-right:auto}
+
+/* ── Spinner ─────────────────────────────────────────────────────────────── */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{
+  width:40px;height:40px;margin:40px auto;
+  border:3px solid var(--border);
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+
+/* ── Trend direction badge ───────────────────────────────────────────────── */
+.trend-dir{
+  font-size:11px;font-weight:600;padding:2px 10px;border-radius:10px;
+  margin-left:8px;font-family:'JetBrains Mono',monospace;
+}
+.trend-rising{background:var(--green-dim);color:var(--green)}
+.trend-falling{background:var(--red-dim);color:var(--red)}
+.trend-stable,.trend-flat,.trend-unknown{background:rgba(100,100,100,.15);color:#888}
+
+/* ── Settings modal ──────────────────────────────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.modal{
+  background:var(--bg-card);border:1px solid var(--border-gold);
+  border-radius:var(--radius);padding:28px;
+  width:500px;max-width:95vw;max-height:92vh;overflow-y:auto;
+}
+.modal-title{
+  font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--gold);
+  letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;
+}
+.modal-hint{font-size:12px;color:var(--text3);margin-bottom:24px;line-height:1.6}
+.form-group{margin-bottom:18px}
+.form-label{font-size:12px;color:var(--text2);margin-bottom:6px;display:block;font-weight:500}
+.form-input{
+  width:100%;background:var(--bg-panel);border:1px solid var(--border);
+  border-radius:8px;padding:10px 14px;font-size:14px;color:var(--text);
+  font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;
+}
+.form-input:focus{border-color:var(--gold)}
+.form-hint-sm{font-size:11px;color:var(--text3);margin-top:5px}
+.modal-footer{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;align-items:center}
+.btn{
+  padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;border:none;
+}
+.btn-primary{background:var(--gold);color:#0a0a0a}
+.btn-primary:hover{background:var(--gold-bright)}
+.btn-primary:disabled{background:#333;color:#666;cursor:not-allowed}
+.btn-outline{
+  background:transparent;border:1px solid var(--border-gold);color:var(--gold);
+}
+.btn-outline:hover{background:var(--gold-dim)}
+.btn-outline:disabled{opacity:.5;cursor:not-allowed}
+.close-btn{
+  background:transparent;border:none;color:var(--text3);
+  font-size:18px;cursor:pointer;line-height:1;padding:2px;
+}
+.close-btn:hover{color:var(--text)}
+.settings-status{font-size:12px;margin-left:auto}
+.settings-status.ok{color:var(--green)}
+.settings-status.err{color:var(--red)}
+
+/* ── Toast ───────────────────────────────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--bg-card);border:1px solid var(--border-gold);
+  border-radius:var(--radius);padding:12px 20px;
+  font-size:13px;color:var(--text);z-index:2000;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .3s,transform .3s;pointer-events:none;
+  max-width:360px;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{border-color:rgba(239,68,68,.4);color:var(--red)}
+.toast.success{border-color:rgba(34,197,94,.4);color:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="navbar">
+  <a href="/" class="nav-logo">
+    <img src="/static/logo.png" alt="Strixagon">
+    <div>
+      <div class="nav-title" data-en="STRIXAGON MONITOR" data-he="מוניטור סטריקסגון">STRIXAGON MONITOR</div>
+      <div class="nav-subtitle" data-en="Real-Time Intelligence Feed" data-he="פיד מודיעין בזמן אמת">Real-Time Intelligence Feed</div>
+    </div>
+  </a>
+  <div class="nav-spacer"></div>
+  <button class="lang-btn" onclick="openSettings()" style="margin-right:6px">⚙ Settings</button>
+  <button class="lang-btn" id="lang-btn" onclick="toggleLang()">עברית</button>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- Search Hero -->
+  <section class="search-hero">
+    <div class="hero-eyebrow" data-en="REAL-TIME INTELLIGENCE" data-he="מודיעין בזמן אמת">REAL-TIME INTELLIGENCE</div>
+    <h1 class="hero-heading">
+      <span data-en="Monitor" data-he="עקוב אחר">Monitor</span>
+      <span> </span>
+      <span style="color:var(--gold)" data-en="Any Topic" data-he="כל נושא">Any Topic</span>
+      <span> </span>
+      <span data-en="in Real-Time" data-he="בזמן אמת">in Real-Time</span>
+    </h1>
+    <p class="hero-sub" data-en="Enter a name, company, or topic — we scan Reddit, Google News, Hacker News, Wikipedia and trends instantly."
+       data-he="הזן שם, חברה או נושא — אנו סורקים Reddit, Google News, Hacker News, Wikipedia ומגמות באופן מיידי.">
+      Enter a name, company, or topic — we scan Reddit, Google News, Hacker News, Wikipedia and trends instantly.
+    </p>
+    <div class="search-box">
+      <input class="search-input" id="query-input" type="text"
+        data-placeholder-en="e.g. OpenAI, Elon Musk, cybersecurity…"
+        data-placeholder-he="לדוגמה: OpenAI, אילון מאסק, אבטחת מידע…"
+        placeholder="e.g. OpenAI, Elon Musk, cybersecurity…"
+        autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="search-btn" id="scan-btn" onclick="startScan()">
+        <span data-en="Scan" data-he="סרוק">Scan</span>
+      </button>
+    </div>
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-label" id="progress-label"></div>
+      <div class="progress-bar-bg"><div class="progress-bar" id="progress-bar"></div></div>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- Monitors Section -->
+  <section class="monitors-section" id="monitors-section">
+    <div class="section-hd">
+      <span class="section-eyebrow" data-en="MONITORS" data-he="מוניטורים">MONITORS</span>
+      <span class="section-sub" data-en="Automatic background scanning with email alerts"
+        data-he="סריקה אוטומטית ברקע עם התראות אימייל">Automatic background scanning with email alerts</span>
+    </div>
+    <div class="add-monitor-row">
+      <input class="monitor-name-input" id="monitor-name-input" type="text"
+        data-placeholder-en="Target name / company / topic"
+        data-placeholder-he="שם יעד / חברה / נושא"
+        placeholder="Target name / company / topic"
+        autocomplete="off" autocorrect="off" spellcheck="false">
+      <select class="freq-select" id="monitor-freq-select">
+        <option value="1" data-en="Every 1 hour" data-he="כל שעה">Every 1 hour</option>
+        <option value="6" data-en="Every 6 hours" data-he="כל 6 שעות">Every 6 hours</option>
+        <option value="24" data-en="Every 24 hours" data-he="כל 24 שעות">Every 24 hours</option>
+      </select>
+      <button class="search-btn" onclick="addMonitor()">
+        <span data-en="+ Add Monitor" data-he="+ הוסף מוניטור">+ Add Monitor</span>
+      </button>
+    </div>
+    <div id="monitor-list" class="monitor-list">
+      <div class="monitor-empty" data-en="Loading monitors…" data-he="טוען מוניטורים…">Loading monitors…</div>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- Results -->
+  <section id="results-section">
+
+    <!-- Summary row -->
+    <div class="summary-row" id="summary-row">
+      <div class="stat-card">
+        <div class="stat-label" data-en="Total Mentions" data-he="סה״כ אזכורים">Total Mentions</div>
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-sub" data-en="last 24 hours" data-he="24 שעות אחרונות">last 24 hours</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" data-en="Alert Level" data-he="רמת התראה">Alert Level</div>
+        <div class="stat-value" style="font-size:16px;padding-top:6px" id="stat-alert">—</div>
+        <div class="stat-sub" id="stat-alert-sub"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" data-en="Trend" data-he="מגמה">Trend</div>
+        <div class="stat-value" style="font-size:16px;padding-top:6px" id="stat-trend">—</div>
+        <div class="stat-sub" data-en="7-day direction" data-he="כיוון 7 ימים">7-day direction</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" data-en="Sentiment" data-he="סנטימנט">Sentiment</div>
+        <div class="stat-value" style="font-size:16px;padding-top:6px" id="stat-sentiment">—</div>
+        <div class="stat-sub" id="stat-sentiment-sub"></div>
+      </div>
+    </div>
+
+    <!-- Export bar -->
+    <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+      <button class="export-btn" id="export-btn" onclick="exportPDF()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <polyline points="9 15 12 18 15 15"/>
+        </svg>
+        <span data-en="Export Trend Report" data-he="ייצא דוח PDF">Export Trend Report</span>
+      </button>
+    </div>
+
+    <!-- Content grid -->
+    <div class="content-grid">
+
+      <!-- Feed panel -->
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title" data-en="Intelligence Feed" data-he="פיד מודיעין">Intelligence Feed</span>
+            <div class="filter-bar" style="padding:0;border:none;margin-left:auto;gap:6px" id="source-filters">
+              <button class="filter-btn active" data-filter="all" onclick="setFilter(this,'all')"
+                data-en="All" data-he="הכל">All</button>
+              <button class="filter-btn" data-filter="Reddit" onclick="setFilter(this,'Reddit')">Reddit</button>
+              <button class="filter-btn" data-filter="Google News" onclick="setFilter(this,'Google News')"
+                data-en="News" data-he="חדשות">News</button>
+              <button class="filter-btn" data-filter="Hacker News" onclick="setFilter(this,'Hacker News')">HN</button>
+            </div>
+            <span class="panel-count" id="feed-count">0</span>
+          </div>
+          <div id="feed-list" class="result-list"></div>
+          <div class="load-more-wrap" id="load-more-wrap" style="display:none">
+            <button class="load-more-btn" onclick="loadMore()"
+              data-en="Load more" data-he="טען עוד">Load more</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+
+        <!-- Trend chart -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title" data-en="Google Trends (7d)" data-he="גוגל טרנדס (7 ימים)">Google Trends (7d)</span>
+            <span id="trend-dir-badge" class="trend-dir" style="display:none"></span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="trend-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Sentiment breakdown -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title" data-en="Sentiment Analysis" data-he="ניתוח סנטימנט">Sentiment Analysis</span>
+          </div>
+          <div class="sentiment-bars" id="sentiment-bars">
+            <div class="empty-state" data-en="—" data-he="—">—</div>
+          </div>
+        </div>
+
+        <!-- Source breakdown -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title" data-en="Source Breakdown" data-he="פילוח מקורות">Source Breakdown</span>
+          </div>
+          <div class="source-list" id="source-breakdown"></div>
+        </div>
+
+        <!-- Wikipedia -->
+        <div class="panel" id="wiki-panel" style="display:none">
+          <div class="panel-header">
+            <span class="panel-title" data-en="Wikipedia" data-he="ויקיפדיה">Wikipedia</span>
+          </div>
+          <div class="wiki-card" id="wiki-content"></div>
+        </div>
+
+      </div><!-- /sidebar -->
+    </div><!-- /content-grid -->
+  </section>
+
+</main>
+
+<!-- Settings Modal -->
+<div id="settings-modal" class="modal-overlay" style="display:none"
+     onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <div class="modal-title">
+      <span data-en="SETTINGS" data-he="הגדרות">SETTINGS</span>
+      <button class="close-btn" onclick="closeSettings()">✕</button>
+    </div>
+    <p class="modal-hint">
+      Email alerts via Gmail SMTP. Use a
+      <strong style="color:var(--text)">Gmail App Password</strong>
+      (not your regular password) — generate one at
+      <em>myaccount.google.com → Security → App Passwords</em>.
+    </p>
+    <div class="form-group">
+      <label class="form-label" data-en="Sender Gmail Address" data-he="כתובת Gmail שולח">Sender Gmail Address</label>
+      <input class="form-input" id="cfg-sender" type="email" placeholder="yourname@gmail.com" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-en="Gmail App Password" data-he="סיסמת אפליקציה">Gmail App Password</label>
+      <input class="form-input" id="cfg-password" type="password" placeholder="xxxx xxxx xxxx xxxx" autocomplete="new-password">
+      <div class="form-hint-sm" data-en="Leave blank to keep existing password" data-he="השאר ריק כדי לשמור על הסיסמה הקיימת">Leave blank to keep existing password</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-en="Recipient Email" data-he="כתובת מייל יעד">Recipient Email</label>
+      <input class="form-input" id="cfg-recipient" type="email" placeholder="alerts@yourcompany.com" autocomplete="off">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="test-email-btn" onclick="sendTestEmail()"
+        data-en="Send Test Email" data-he="שלח מייל בדיקה">Send Test Email</button>
+      <span id="settings-status" class="settings-status"></span>
+      <button class="btn btn-primary" onclick="saveSettings()" style="margin-left:auto"
+        data-en="Save Settings" data-he="שמור הגדרות">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* ── i18n ──────────────────────────────────────────────────────────────────── */
+let lang = 'en';
+function toggleLang() {
+  lang = lang === 'en' ? 'he' : 'en';
+  const html = document.getElementById('html-root');
+  html.setAttribute('lang', lang);
+  html.setAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
+  document.getElementById('lang-btn').textContent = lang === 'en' ? 'עברית' : 'English';
+  document.querySelectorAll('[data-en]').forEach(el => {
+    el.textContent = el.dataset[lang] || el.dataset.en;
+  });
+  const inp = document.getElementById('query-input');
+  inp.placeholder = lang === 'he' ? inp.dataset.placeholderHe : inp.dataset.placeholderEn;
+  const mon = document.getElementById('monitor-name-input');
+  mon.placeholder = lang === 'he' ? mon.dataset.placeholderHe : mon.dataset.placeholderEn;
+}
+
+/* ── State ─────────────────────────────────────────────────────────────────── */
+let _lastScanData = null;   // holds full scan payload for PDF export
+let allResults = [];
+let filteredResults = [];
+let currentFilter = 'all';
+let displayedCount = 0;
+const PAGE_SIZE = 20;
+let trendChart = null;
+
+/* ── Scan ──────────────────────────────────────────────────────────────────── */
+async function startScan() {
+  const query = document.getElementById('query-input').value.trim();
+  if (!query) { document.getElementById('query-input').focus(); return; }
+
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('progress-bar').style.width = '5%';
+  document.getElementById('progress-label').textContent = lang === 'he' ? 'מתחיל סריקה…' : 'Starting scan…';
+  document.getElementById('scan-btn').disabled = true;
+
+  try {
+    const r = await fetch('/scan', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({query})
+    });
+    const {job_id} = await r.json();
+    listenStream(job_id);
+  } catch(e) {
+    showScanError(e.message);
+  }
+}
+
+document.getElementById('query-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startScan();
+});
+
+function listenStream(jobId) {
+  const es = new EventSource(`/stream/${jobId}`);
+  let pct = 10;
+
+  es.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'progress') {
+      pct = Math.min(pct + 15, 85);
+      document.getElementById('progress-bar').style.width = pct + '%';
+      document.getElementById('progress-label').textContent = msg.msg;
+    } else if (msg.type === 'done') {
+      es.close();
+      document.getElementById('progress-bar').style.width = '100%';
+      setTimeout(() => {
+        document.getElementById('progress-wrap').style.display = 'none';
+        document.getElementById('scan-btn').disabled = false;
+        renderResults(msg.data);
+      }, 400);
+    } else if (msg.type === 'error') {
+      es.close();
+      showScanError(msg.msg);
+    }
+  };
+  es.onerror = () => { es.close(); showScanError('Connection error'); };
+}
+
+function showScanError(msg) {
+  document.getElementById('scan-btn').disabled = false;
+  document.getElementById('progress-label').textContent = '⚠ ' + msg;
+  document.getElementById('progress-bar').style.width = '0%';
+}
+
+/* ── Render ────────────────────────────────────────────────────────────────── */
+function renderResults(data) {
+  _lastScanData = data;
+  allResults = data.results || [];
+  currentFilter = 'all';
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+  applyFilter();
+
+  document.getElementById('stat-total').textContent = data.total || 0;
+
+  const al = data.alert_level || 'LOW';
+  document.getElementById('stat-alert').innerHTML =
+    `<span class="alert-badge alert-${al}">${al}</span>`;
+
+  const dir = data.trend?.direction || 'flat';
+  const dirLabels = {rising: lang==='he'?'עולה':'Rising', falling: lang==='he'?'יורד':'Falling', stable: lang==='he'?'יציב':'Stable', flat:'—', unknown:'—'};
+  document.getElementById('stat-trend').innerHTML =
+    `<span class="trend-dir trend-${dir}" style="display:inline-block">${dirLabels[dir]||dir}</span>`;
+
+  const sc = data.sentiment_counts || {};
+  const total = (sc.positive||0)+(sc.negative||0)+(sc.neutral||0);
+  const dom = total === 0 ? 'neutral' : Object.entries(sc).sort((a,b)=>b[1]-a[1])[0][0];
+  const domLabels = {positive: lang==='he'?'חיובי':'Positive', negative: lang==='he'?'שלילי':'Negative', neutral: lang==='he'?'ניטרלי':'Neutral'};
+  document.getElementById('stat-sentiment').textContent = domLabels[dom] || dom;
+
+  renderTrend(data.trend);
+  renderSentiment(data.sentiment_counts);
+  renderSourceBreakdown(data.source_counts);
+  renderWiki(data.wikipedia);
+
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('results-section').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function setFilter(btn, filter) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = filter;
+  applyFilter();
+}
+
+function applyFilter() {
+  if (currentFilter === 'all') {
+    filteredResults = [...allResults];
+  } else {
+    filteredResults = allResults.filter(r => r.source === currentFilter);
+  }
+  displayedCount = 0;
+  document.getElementById('feed-list').innerHTML = '';
+  document.getElementById('feed-count').textContent = filteredResults.length;
+  loadMore();
+}
+
+function loadMore() {
+  const list = document.getElementById('feed-list');
+  const chunk = filteredResults.slice(displayedCount, displayedCount + PAGE_SIZE);
+  chunk.forEach(r => list.appendChild(buildResultItem(r)));
+  displayedCount += chunk.length;
+  const wrap = document.getElementById('load-more-wrap');
+  wrap.style.display = displayedCount < filteredResults.length ? 'block' : 'none';
+
+  if (filteredResults.length === 0) {
+    list.innerHTML = `<div class="empty-state">${lang==='he'?'לא נמצאו תוצאות':'No results found'}</div>`;
+  }
+}
+
+function buildResultItem(r) {
+  const div = document.createElement('div');
+  div.className = 'result-item';
+  const srcClass = 'src-' + r.source.replace(/\s+/g, '-');
+  const sentClass = 'sent-' + r.sentiment;
+  const sentLabel = {positive: lang==='he'?'חיובי':'Positive', negative: lang==='he'?'שלילי':'Negative', neutral: lang==='he'?'ניטרלי':'Neutral'}[r.sentiment] || r.sentiment;
+  const sub = r.subreddit ? `<span style="font-size:10px;color:var(--text3)">${escHtml(r.subreddit)}</span>` : '';
+  const score = r.score ? `<span class="result-score">▲ ${r.score}</span>` : '';
+  div.innerHTML = `
+    <div class="result-meta">
+      <span class="src-badge ${srcClass}">${escHtml(r.source)}</span>
+      <span class="sent-badge ${sentClass}">${sentLabel}</span>
+      ${sub}
+      <span class="result-time">${escHtml(r.time_str||'')}</span>
+    </div>
+    <div class="result-title">
+      <a href="${escHtml(r.url)}" target="_blank" rel="noopener">${escHtml(r.title||'(no title)')}</a>
+    </div>
+    ${r.body ? `<div class="result-body">${escHtml(r.body.slice(0,200))}${r.body.length>200?'…':''}</div>` : ''}
+    ${score}
+  `;
+  return div;
+}
+
+/* ── Trend chart ────────────────────────────────────────────────────────────── */
+function renderTrend(trend) {
+  const badge = document.getElementById('trend-dir-badge');
+  const dir = trend?.direction || 'flat';
+  const dirLabels = {rising: lang==='he'?'עולה↑':'Rising ↑', falling: lang==='he'?'יורד↓':'Falling ↓', stable: lang==='he'?'יציב':'Stable', flat:'—', unknown:'?'};
+  badge.textContent = dirLabels[dir] || dir;
+  badge.className = `trend-dir trend-${dir}`;
+  badge.style.display = 'inline-block';
+
+  const ctx = document.getElementById('trend-chart').getContext('2d');
+  if (trendChart) trendChart.destroy();
+
+  const labels = trend?.labels || [];
+  const values = trend?.values || [];
+
+  if (!labels.length) {
+    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    ctx.fillStyle = '#444';
+    ctx.font = '12px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText(lang==='he'?'אין נתוני מגמה':'No trend data available', ctx.canvas.width/2, 70);
+    return;
+  }
+
+  trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: lang==='he'?'עניין':'Interest',
+        data: values,
+        borderColor: '#c8972a',
+        backgroundColor: 'rgba(200,151,42,0.10)',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: '#c8972a',
+        tension: 0.4,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: {display:false} },
+      scales: {
+        x: { ticks: { color:'#555', font:{size:9}, maxTicksLimit:7 }, grid:{color:'#1a1a1a'} },
+        y: { ticks: { color:'#555', font:{size:9} }, grid:{color:'#1a1a1a'}, beginAtZero:true }
+      }
+    }
+  });
+}
+
+/* ── Sentiment bars ─────────────────────────────────────────────────────────── */
+function renderSentiment(sc) {
+  if (!sc) return;
+  const total = (sc.positive||0)+(sc.negative||0)+(sc.neutral||0);
+  if (total === 0) return;
+  const pct = k => total ? Math.round((sc[k]||0)/total*100) : 0;
+  const posLabel = lang==='he'?'חיובי':'Positive';
+  const negLabel = lang==='he'?'שלילי':'Negative';
+  const neuLabel = lang==='he'?'ניטרלי':'Neutral';
+  document.getElementById('sentiment-bars').innerHTML = `
+    <div class="sent-row">
+      <span class="sent-label">${posLabel}</span>
+      <div class="sent-bar-bg"><div class="sent-bar-fill fill-pos" style="width:${pct('positive')}%"></div></div>
+      <span class="sent-pct">${pct('positive')}%</span>
+    </div>
+    <div class="sent-row">
+      <span class="sent-label">${negLabel}</span>
+      <div class="sent-bar-bg"><div class="sent-bar-fill fill-neg" style="width:${pct('negative')}%"></div></div>
+      <span class="sent-pct">${pct('negative')}%</span>
+    </div>
+    <div class="sent-row">
+      <span class="sent-label">${neuLabel}</span>
+      <div class="sent-bar-bg"><div class="sent-bar-fill fill-neu" style="width:${pct('neutral')}%"></div></div>
+      <span class="sent-pct">${pct('neutral')}%</span>
+    </div>
+  `;
+}
+
+/* ── Source breakdown ────────────────────────────────────────────────────────── */
+function renderSourceBreakdown(counts) {
+  if (!counts) return;
+  const el = document.getElementById('source-breakdown');
+  el.innerHTML = Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([src,n]) => `
+    <div class="source-row">
+      <span class="src-badge src-${src.replace(/\s+/g,'-')}" style="flex-shrink:0">${escHtml(src)}</span>
+      <span class="source-name"></span>
+      <span class="source-n">${n}</span>
+    </div>
+  `).join('');
+}
+
+/* ── Wikipedia ────────────────────────────────────────────────────────────────── */
+function renderWiki(wiki) {
+  const panel = document.getElementById('wiki-panel');
+  if (!wiki || !wiki.title) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  const thumb = wiki.thumbnail ? `<img class="wiki-thumb" src="${escHtml(wiki.thumbnail)}" alt="">` : '';
+  document.getElementById('wiki-content').innerHTML = `
+    ${thumb}
+    <div class="wiki-title">${escHtml(wiki.title)}</div>
+    <div class="wiki-extract">${escHtml(wiki.extract||'')}</div>
+    ${wiki.page_url ? `<a class="wiki-link" href="${escHtml(wiki.page_url)}" target="_blank" rel="noopener">
+      ${lang==='he'?'קרא עוד בוויקיפדיה →':'Read more on Wikipedia →'}
+    </a>` : ''}
+  `;
+}
+
+/* ── Monitors ──────────────────────────────────────────────────────────────── */
+let _monitors = [];
+
+async function loadMonitors() {
+  try {
+    const r = await fetch('/monitors');
+    _monitors = await r.json();
+    renderMonitorList(_monitors);
+  } catch(e) {
+    document.getElementById('monitor-list').innerHTML =
+      `<div class="monitor-empty" style="color:var(--red)">Failed to load monitors</div>`;
+  }
+}
+
+async function addMonitor() {
+  const name = document.getElementById('monitor-name-input').value.trim();
+  if (!name) { document.getElementById('monitor-name-input').focus(); return; }
+  const frequency = parseInt(document.getElementById('monitor-freq-select').value);
+
+  try {
+    const r = await fetch('/monitors', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name, frequency})
+    });
+    if (!r.ok) {
+      const err = await r.json();
+      showToast(err.error || 'Error adding monitor', 'error');
+      return;
+    }
+    const m = await r.json();
+    _monitors.push(m);
+    renderMonitorList(_monitors);
+    document.getElementById('monitor-name-input').value = '';
+    showToast(`Monitor added: ${m.name}`, 'success');
+  } catch(e) {
+    showToast('Failed to add monitor', 'error');
+  }
+}
+
+async function deleteMonitor(id) {
+  if (!confirm('Delete this monitor?')) return;
+  try {
+    await fetch(`/monitors/${id}`, {method: 'DELETE'});
+    _monitors = _monitors.filter(m => m.id !== id);
+    renderMonitorList(_monitors);
+    showToast('Monitor deleted', '');
+  } catch(e) {
+    showToast('Failed to delete monitor', 'error');
+  }
+}
+
+async function toggleMonitor(id, currentActive) {
+  const newActive = !currentActive;
+  try {
+    await fetch(`/monitors/${id}`, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({active: newActive})
+    });
+    _monitors = _monitors.map(m => m.id === id ? {...m, active: newActive} : m);
+    renderMonitorList(_monitors);
+    showToast(newActive ? 'Monitor resumed' : 'Monitor paused', '');
+  } catch(e) {
+    showToast('Failed to update monitor', 'error');
+  }
+}
+
+function renderMonitorList(list) {
+  const el = document.getElementById('monitor-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="monitor-empty">${lang==='he'
+      ? 'אין מוניטורים — הוסף יעד למעלה כדי להתחיל ניטור אוטומטי'
+      : 'No monitors yet — add a target above to start automatic monitoring'}</div>`;
+    return;
+  }
+  const freqLabels = {1: lang==='he'?'כל שעה':'Every 1h', 6: lang==='he'?'כל 6ש':'Every 6h', 24: lang==='he'?'כל 24ש':'Every 24h'};
+  el.innerHTML = list.map(m => {
+    const lastChecked = m.last_checked ? timeAgo(m.last_checked) : (lang==='he'?'לא נבדק':'Never checked');
+    const freqLbl = freqLabels[m.frequency] || `Every ${m.frequency}h`;
+    const active = m.active;
+    const pauseLabel = active ? (lang==='he'?'השהה':'Pause') : (lang==='he'?'המשך':'Resume');
+    return `
+      <div class="monitor-item">
+        <div class="monitor-dot ${active ? 'dot-active' : 'dot-paused'}"></div>
+        <div class="monitor-name-lbl">${escHtml(m.name)}</div>
+        <span class="monitor-freq-lbl">${freqLbl}</span>
+        <span class="monitor-last-lbl">${escHtml(lastChecked)}</span>
+        <span class="monitor-status-badge ${active ? 'status-active' : 'status-paused'}">${active ? 'ACTIVE' : 'PAUSED'}</span>
+        <div class="monitor-actions">
+          <button class="btn-icon" onclick="toggleMonitor('${m.id}', ${active})" title="${pauseLabel}">${active ? '⏸' : '▶'}</button>
+          <button class="btn-icon btn-icon-danger" onclick="deleteMonitor('${m.id}')" title="${lang==='he'?'מחק':'Delete'}">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function timeAgo(isoStr) {
+  if (!isoStr) return lang === 'he' ? 'לא נבדק' : 'Never';
+  try {
+    const diff = (Date.now() - new Date(isoStr).getTime()) / 1000;
+    if (diff < 60) return lang === 'he' ? 'זה עתה' : 'Just now';
+    if (diff < 3600) return Math.floor(diff/60) + (lang === 'he' ? 'ד׳ לפני' : 'm ago');
+    if (diff < 86400) return Math.floor(diff/3600) + (lang === 'he' ? 'ש׳ לפני' : 'h ago');
+    return Math.floor(diff/86400) + (lang === 'he' ? 'י׳ לפני' : 'd ago');
+  } catch(e) { return isoStr; }
+}
+
+document.getElementById('monitor-name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addMonitor();
+});
+
+/* ── Settings ──────────────────────────────────────────────────────────────── */
+async function openSettings() {
+  document.getElementById('settings-modal').style.display = 'flex';
+  document.getElementById('settings-status').textContent = '';
+  try {
+    const r = await fetch('/settings');
+    const cfg = await r.json();
+    const email = cfg.email || {};
+    document.getElementById('cfg-sender').value = email.sender || '';
+    document.getElementById('cfg-password').value = email.password || '';
+    document.getElementById('cfg-recipient').value = email.recipient || '';
+  } catch(e) {
+    document.getElementById('settings-status').textContent = 'Failed to load settings';
+    document.getElementById('settings-status').className = 'settings-status err';
+  }
+}
+
+function closeSettings() {
+  document.getElementById('settings-modal').style.display = 'none';
+}
+
+async function saveSettings() {
+  const sender = document.getElementById('cfg-sender').value.trim();
+  const password = document.getElementById('cfg-password').value.trim();
+  const recipient = document.getElementById('cfg-recipient').value.trim();
+  const statusEl = document.getElementById('settings-status');
+
+  try {
+    const r = await fetch('/settings', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: {sender, password, recipient}})
+    });
+    if (r.ok) {
+      statusEl.textContent = lang === 'he' ? '✓ נשמר' : '✓ Saved';
+      statusEl.className = 'settings-status ok';
+      showToast(lang === 'he' ? 'ההגדרות נשמרו' : 'Settings saved', 'success');
+      setTimeout(closeSettings, 900);
+    } else {
+      statusEl.textContent = lang === 'he' ? 'שגיאה בשמירה' : 'Save failed';
+      statusEl.className = 'settings-status err';
+    }
+  } catch(e) {
+    statusEl.textContent = String(e);
+    statusEl.className = 'settings-status err';
+  }
+}
+
+async function sendTestEmail() {
+  const btn = document.getElementById('test-email-btn');
+  const statusEl = document.getElementById('settings-status');
+  btn.disabled = true;
+  btn.textContent = lang === 'he' ? 'שולח…' : 'Sending…';
+  statusEl.textContent = '';
+
+  try {
+    const r = await fetch('/test-email', {method: 'POST'});
+    const data = await r.json();
+    if (data.ok) {
+      statusEl.textContent = lang === 'he' ? '✓ מייל נשלח!' : '✓ Email sent!';
+      statusEl.className = 'settings-status ok';
+      showToast(lang === 'he' ? 'מייל בדיקה נשלח!' : 'Test email sent!', 'success');
+    } else {
+      statusEl.textContent = '✗ ' + data.msg;
+      statusEl.className = 'settings-status err';
+    }
+  } catch(e) {
+    statusEl.textContent = String(e);
+    statusEl.className = 'settings-status err';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = lang === 'he' ? 'שלח מייל בדיקה' : 'Send Test Email';
+  }
+}
+
+/* ── Toast ─────────────────────────────────────────────────────────────────── */
+let _toastTimer;
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (type ? ' ' + type : '');
+  clearTimeout(_toastTimer);
+  void el.offsetWidth; // force reflow to restart transition
+  el.classList.add('show');
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+/* ── Utils ────────────────────────────────────────────────────────────────── */
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── PDF Export ────────────────────────────────────────────────────────────── */
+async function exportPDF() {
+  if (!_lastScanData) { showToast('Run a scan first', 'error'); return; }
+  const btn = document.getElementById('export-btn');
+  const span = btn.querySelector('span');
+  btn.disabled = true;
+  span.textContent = lang === 'he' ? 'מייצר PDF…' : 'Generating PDF…';
+
+  try {
+    const r = await fetch('/export-pdf', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(_lastScanData)
+    });
+    const data = await r.json();
+    if (data.ok) {
+      // Trigger download
+      const a = document.createElement('a');
+      a.href = data.url;
+      a.download = data.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(lang === 'he' ? 'PDF הורד בהצלחה!' : 'PDF downloaded!', 'success');
+    } else {
+      showToast('PDF error: ' + (data.error || 'unknown'), 'error');
+    }
+  } catch(e) {
+    showToast('Export failed: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    span.textContent = lang === 'he' ? 'ייצא דוח PDF' : 'Export Trend Report';
+  }
+}
+
+/* ── Init ─────────────────────────────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded', loadMonitors);
+</script>
+</body>
+</html>

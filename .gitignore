@@ -1,0 +1,5 @@
+config.json
+monitors.json
+__pycache__/
+*.pyc
+.env
